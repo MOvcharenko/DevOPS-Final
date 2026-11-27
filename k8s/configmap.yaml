@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # Note: "db-service" matches the name of the Service created for Postgres below
+  DATABASE_URL: "jdbc:postgresql://db-service:5432/relay"
+  POSTGRES_DB: "relay"
