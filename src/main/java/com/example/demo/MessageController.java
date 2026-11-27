@@ -1,30 +1,27 @@
 package com.example.demo;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/messages")
 public class MessageController {
 
-    // This acts as primitive "database"
-    private final List<Message> messageDatabase = new CopyOnWriteArrayList<>();
+    private final MessageRepository repository;
 
-    // 1. Endpoint to RECEIVE data (POST)
-    @PostMapping
-    public String sendMessage(@RequestBody Message message) {
-        messageDatabase.add(message);
-        return "Message from " + message.sender() + " successfully delivered to " + message.recipient() + "!";
+    public MessageController(MessageRepository repository) {
+        this.repository = repository;
     }
 
-    // 2. Endpoint to SEND data back (GET)
+    @PostMapping
+    public ResponseEntity<Message> sendMessage(@RequestBody Message message) {
+        return ResponseEntity.status(201).body(repository.save(message));
+    }
+
     @GetMapping("/{recipient}")
     public List<Message> getInbox(@PathVariable String recipient) {
-        // Filter the database to only show messages for this specific recipient
-        return messageDatabase.stream()
-                .filter(m -> m.recipient().equalsIgnoreCase(recipient))
-                .collect(Collectors.toList());
+        return repository.findByRecipientIgnoreCaseOrderByCreatedAtDesc(recipient);
     }
 }
