@@ -22,6 +22,6 @@ class MessageApiTest {
         assertThat(post.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         ResponseEntity<String> inbox = rest.getForEntity("/api/messages/bob", String.class);
-        assertThat(inbox.getBody()).contains("ticket 9999");
+        assertThat(inbox.getBody()).contains("ticket 4471");
     }
 }
