@@ -41,7 +41,7 @@ spec:
       containers:
         - name: relay-app
           # CHANGE THIS to your GHCR image path (e.g., ghcr.io/your-username/your-repo:latest)
-          image: ghcr.io/MOvcharenko/DevOPS-Final:latest
+          image: ghcr.io/movcharenko/devops-final:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
