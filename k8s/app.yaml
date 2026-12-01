@@ -16,7 +16,7 @@ kind: Deployment
 metadata:
   name: relay-app
 spec:
-  replicas: 2 # Rubric requirement
+  replicas: 2
   selector:
     matchLabels:
       app: relay-app
@@ -25,7 +25,6 @@ spec:
       labels:
         app: relay-app
     spec:
-      # HA Requirement: Force pods to different nodes if possible
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -40,7 +39,6 @@ spec:
                 topologyKey: "kubernetes.io/hostname"
       containers:
         - name: relay-app
-          # CHANGE THIS to your GHCR image path (e.g., ghcr.io/your-username/your-repo:latest)
           image: ghcr.io/movcharenko/devops-final:latest
           imagePullPolicy: Always
           ports:
@@ -50,20 +48,18 @@ spec:
                 name: db-secret
             - configMapRef:
                 name: app-config
-          # Rubric Requirement: Liveness & Readiness Probes
           readinessProbe:
             httpGet:
               path: /actuator/health/readiness
               port: 8080
-            initialDelaySeconds: 15
+            initialDelaySeconds: 60
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /actuator/health/liveness
               port: 8080
-            initialDelaySeconds: 30
+            initialDelaySeconds: 90
             periodSeconds: 20
-          # Rubric Requirement: Justifiable limits
           resources:
             requests:
               memory: "256Mi"
