@@ -88,3 +88,31 @@ Check whether the database pod is running:
 kubectl get pods -l app=relay-db
 ```
 
+## 4. Known Issues and Workarounds
+
+### CoreDNS Failure in WSL2/Minikube
+
+**Symptom:** The application pods are stuck at `0/1 Running` or enter `CrashLoopBackOff`. The Kubernetes logs show `java.net.UnknownHostException: db-service`. Running `ping db-service` in the pod also returns `bad address 'db-service'`.
+
+**Root cause:** Running a multi-node Minikube cluster inside a constrained WSL2 environment can cause the CoreDNS pods, which provide internal Kubernetes DNS, to fail or be OOM-killed. This prevents Kubernetes service-name resolution.
+
+**Workaround:** Bypass DNS by mapping the application directly to the PostgreSQL service's static ClusterIP.
+
+1. Find the database ClusterIP:
+
+   ```bash
+   kubectl get svc db-service
+   ```
+
+2. Open `k8s/configmap.yaml` and replace `db-service` with the ClusterIP:
+
+   ```yaml
+   DATABASE_URL: "jdbc:postgresql://<CLUSTER-IP>:5432/relay"
+   ```
+
+3. Apply the change and restart the application pods:
+
+   ```bash
+   kubectl apply -f k8s/configmap.yaml
+   kubectl delete pods -l app=relay-app
+   ```
