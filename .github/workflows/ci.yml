@@ -3,7 +3,24 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '**.txt'
+      - '**.log'
+      - '**.docx'
+      - '**.pdf'
+      - 'docs/**'
+      - '.gitignore'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - '**.txt'
+      - '**.log'
+      - '**.docx'
+      - '**.pdf'
+      - 'docs/**'
+      - '.gitignore'
+      - 'LICENSE'
 
 permissions:
   contents: read
