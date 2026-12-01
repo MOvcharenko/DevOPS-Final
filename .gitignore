@@ -34,3 +34,13 @@ build/
 
 ### Kubernetes
 k8s/secret.yaml
+
+### Terraform
+# Terraform state files (contain sensitive data)
+terraform.tfstate
+terraform.tfstate.backup
+terraform/*.tfstate
+terraform/*.tfstate.backup
+
+# Terraform local cache
+**/.terraform/*
