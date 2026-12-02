@@ -7,7 +7,6 @@ resource "minikube_cluster" "relay" {
 }
 
 # 2. Deploy the Kubernetes Manifests
-# This waits for the cluster to be ready, then applies the files in your k8s/ folder.
 resource "null_resource" "deploy_manifests" {
   depends_on = [minikube_cluster.relay]
 
@@ -17,6 +16,22 @@ resource "null_resource" "deploy_manifests" {
   }
 
   provisioner "local-exec" {
-    command = "kubectl apply -f ${path.module}/../k8s/"
+    command = <<EOT
+      # 1. Apply all manifests
+      kubectl apply -f ${path.module}/../k8s/
+      
+      # 2. Wait for the DB service to receive a ClusterIP
+      echo "Waiting for db-service to get an IP..."
+      while [ -z "$(kubectl get svc db-service -o jsonpath='{.spec.clusterIP}')" ]; do sleep 2; done
+      
+      # 3. Get the IP and Patch the ConfigMap dynamically
+      DB_IP=$(kubectl get svc db-service -o jsonpath='{.spec.clusterIP}')
+      echo "Database IP is $DB_IP. Updating ConfigMap..."
+      kubectl patch configmap app-config --type merge -p "{\"data\":{\"DATABASE_URL\":\"jdbc:postgresql://$DB_IP:5432/relay\"}}"
+      
+      # 4. Restart the app so it picks up the new config
+      echo "Restarting App deployment..."
+      kubectl rollout restart deployment/relay-app
+    EOT
   }
 }

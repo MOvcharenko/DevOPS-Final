@@ -4,5 +4,5 @@ metadata:
   name: app-config
 data:
   # Note: "db-service" matches the name of the Service created for Postgres below
-  DATABASE_URL: "jdbc:postgresql://10.109.162.155/relay"
+  DATABASE_URL: "jdbc:postgresql://db-service:5432/relay"
   POSTGRES_DB: "relay"
